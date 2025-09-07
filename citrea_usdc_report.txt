@@ -1,0 +1,18 @@
+
+OpenZeppelin Verification Report
+==================================================
+Total OpenZeppelin files analyzed: 6
+Files matching reference: 6
+Files with differences: 0
+
+✓ sourcecodes/USDC_0xb669dC8cC6D044307Ba45366C0c836eC3c7e31AA/lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol matches reference version v5.0.0
+
+✓ sourcecodes/USDC_0xb669dC8cC6D044307Ba45366C0c836eC3c7e31AA/lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol matches reference version v5.0.0
+
+✓ sourcecodes/USDC_0xb669dC8cC6D044307Ba45366C0c836eC3c7e31AA/lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol matches reference version v5.0.0
+
+✓ sourcecodes/USDC_0xb669dC8cC6D044307Ba45366C0c836eC3c7e31AA/lib/openzeppelin-contracts/contracts/access/Ownable.sol matches reference version v5.0.0
+
+✓ sourcecodes/USDC_0xb669dC8cC6D044307Ba45366C0c836eC3c7e31AA/lib/openzeppelin-contracts/contracts/utils/Context.sol matches reference version v5.0.1
+
+✓ sourcecodes/USDC_0xb669dC8cC6D044307Ba45366C0c836eC3c7e31AA/lib/openzeppelin-contracts/contracts/interfaces/draft-IERC6093.sol matches reference version v5.0.0

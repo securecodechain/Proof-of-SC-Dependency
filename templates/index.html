@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Contract Dependency Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border: none;
+        }
+        .card-header {
+            border-radius: 15px 15px 0 0 !important;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            font-weight: 600;
+        }
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+        }
+        .diff-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            max-height: 400px;
+        }
+        .file-match {
+            color: #28a745;
+            font-weight: 500;
+        }
+        .file-diff {
+            color: #dc3545;
+            font-weight: 500;
+        }
+        .loading {
+            display: none;
+        }
+        .chain-option {
+            font-size: 0.9em;
+        }
+        .sample-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border: none;
+            color: white;
+        }
+        .sample-btn:hover {
+            background: linear-gradient(135deg, #ee5a24 0%, #ff6b6b 100%);
+            color: white;
+        }
+        .report-content {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+        .section-divider {
+            border-top: 2px solid #dee2e6;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-5">
+                    <h1 class="display-4 text-white fw-bold mb-3">Smart Contract Dependency Analyzer</h1>
+                    <p class="lead text-white-50">Analyze smart contract dependencies with AI-powered insights</p>
+                </div>
+
+                <!-- Main Analysis Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-search me-2"></i>Contract Analysis
+                    </div>
+                    <div class="card-body">
+                        <form id="analysisForm">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label for="contractAddress" class="form-label">Contract Address</label>
+                                    <input type="text" class="form-control" id="contractAddress" placeholder="0x..." required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="chainSelect" class="form-label">Chain</label>
+                                    <select class="form-select" id="chainSelect" required>
+                                        <option value="">Select a chain...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100" id="analyzeBtn">
+                                    <i class="bi bi-play-circle me-2"></i>Analyze Contract
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sample Reports Section -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="bi bi-lightning me-2"></i>Quick Demo
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn sample-btn" onclick="loadSampleReport('citrea_usdc_report.txt')">
+                                <i class="bi bi-file-earmark-text me-1"></i>USDC Report
+                            </button>
+                            <button class="btn sample-btn" onclick="loadSampleReport('upgradeable_test_report.txt')">
+                                <i class="bi bi-file-earmark-diff me-1"></i>Upgradeable Test
+                            </button>
+                            <button class="btn sample-btn" onclick="loadSampleReport('analysis.txt')">
+                                <i class="bi bi-robot me-1"></i>AI Analysis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Indicator -->
+                <div class="card loading" id="loadingCard">
+                    <div class="card-body text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3 mb-0" id="loadingText">Analyzing contract...</p>
+                        <div class="progress mt-3">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%" id="progressBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsSection" style="display: none;">
+                    <div class="section-divider"></div>
+                    
+                    <!-- Non-AI Results -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-code-slash me-2"></i>Dependency Analysis (Non-AI)
+                        </div>
+                        <div class="card-body">
+                            <div class="result-section">
+                                <h5 class="mb-3">OpenZeppelin Verification Report</h5>
+                                <div id="nonAiReport" class="report-content"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Results -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="bi bi-robot me-2"></i>AI-Powered Security Analysis
+                        </div>
+                        <div class="card-body">
+                            <div class="result-section">
+                                <div id="aiReport" class="report-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let chains = {};
+        let currentProgress = 0;
+        const totalSteps = 3;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChains();
+            setupFormHandler();
+        });
+
+        // Load available chains
+        async function loadChains() {
+            try {
+                const response = await fetch('/api/chains');
+                chains = await response.json();
+                
+                const select = document.getElementById('chainSelect');
+                select.innerHTML = '<option value="">Select a chain...</option>';
+                
+                Object.entries(chains).forEach(([name, id]) => {
+                    const option = document.createElement('option');
+                    option.value = id;
+                    option.textContent = `${name} (${id})`;
+                    option.className = 'chain-option';
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading chains:', error);
+                alert('Failed to load chain list. Please refresh the page.');
+            }
+        }
+
+        // Setup form submission handler
+        function setupFormHandler() {
+            const form = document.getElementById('analysisForm');
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await analyzeContract();
+            });
+        }
+
+        // Analyze contract
+        async function analyzeContract() {
+            const address = document.getElementById('contractAddress').value.trim();
+            const chain = document.getElementById('chainSelect').value;
+            
+            if (!address || !chain) {
+                alert('Please enter a contract address and select a chain.');
+                return;
+            }
+
+            // Show loading
+            showLoading();
+            resetProgress();
+
+            try {
+                // Update progress
+                updateProgress(1, 'Downloading contract...');
+                
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        address: address,
+                        chain: chain
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+
+                // Update progress
+                updateProgress(2, 'Processing results...');
+                
+                if (data.success) {
+                    displayResults(data);
+                    updateProgress(3, 'Analysis complete!');
+                } else {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                hideLoading();
+                alert(`Analysis failed: ${error.message}`);
+            }
+        }
+
+        // Show loading indicator
+        function showLoading() {
+            document.getElementById('loadingCard').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+        }
+
+        // Hide loading indicator
+        function hideLoading() {
+            document.getElementById('loadingCard').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+
+        // Reset progress
+        function resetProgress() {
+            currentProgress = 0;
+            updateProgressBar(0);
+            document.getElementById('loadingText').textContent = 'Analyzing contract...';
+        }
+
+        // Update progress
+        function updateProgress(step, message) {
+            currentProgress = step;
+            const percentage = (step / totalSteps) * 100;
+            updateProgressBar(percentage);
+            document.getElementById('loadingText').textContent = message;
+        }
+
+        // Update progress bar
+        function updateProgressBar(percentage) {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // Display results
+        function displayResults(data) {
+            // Display non-AI report
+            const nonAiReport = document.getElementById('nonAiReport');
+            if (data.non_ai_report) {
+                nonAiReport.textContent = data.non_ai_report;
+                // Highlight file matches and differences
+                highlightReport(nonAiReport);
+            } else {
+                nonAiReport.textContent = 'No verification report available.';
+            }
+
+            // Display AI report
+            const aiReport = document.getElementById('aiReport');
+            if (data.ai_report) {
+                aiReport.textContent = data.ai_report;
+            } else {
+                aiReport.textContent = 'AI analysis not available.';
+            }
+
+            // Show results section
+            hideLoading();
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Highlight report content
+        function highlightReport(element) {
+            const text = element.textContent;
+            const lines = text.split('\n');
+            
+            let highlightedText = '';
+            lines.forEach(line => {
+                if (line.startsWith('✓')) {
+                    highlightedText += `<span class="file-match">${line}</span>\n`;
+                } else if (line.startsWith('⚠️')) {
+                    highlightedText += `<span class="file-diff">${line}</span>\n`;
+                } else if (line.startsWith('---') || line.startsWith('+++')) {
+                    highlightedText += `<span style="color: #66d9ef;">${line}</span>\n`;
+                } else if (line.startsWith('@@')) {
+                    highlightedText += `<span style="color: #a6e22e;">${line}</span>\n`;
+                } else if (line.startsWith('-') && !line.startsWith('---')) {
+                    highlightedText += `<span style="color: #f92672;">${line}</span>\n`;
+                } else if (line.startsWith('+') && !line.startsWith('+++')) {
+                    highlightedText += `<span style="color: #a6e22e;">${line}</span>\n`;
+                } else {
+                    highlightedText += `${line}\n`;
+                }
+            });
+            
+            element.innerHTML = highlightedText;
+        }
+
+        // Load sample report
+        async function loadSampleReport(filename) {
+            try {
+                showLoading();
+                resetProgress();
+                updateProgress(1, 'Loading sample report...');
+                
+                const response = await fetch('/api/sample-reports');
+                const sampleReports = await response.json();
+                
+                if (sampleReports[filename]) {
+                    updateProgress(2, 'Displaying sample...');
+                    
+                    // Create mock data structure
+                    const mockData = {
+                        success: true,
+                        non_ai_report: filename.includes('analysis') ? '' : sampleReports[filename],
+                        ai_report: filename.includes('analysis') ? sampleReports[filename] : ''
+                    };
+                    
+                    displayResults(mockData);
+                    updateProgress(3, 'Sample loaded!');
+                } else {
+                    throw new Error('Sample report not found');
+                }
+            } catch (error) {
+                console.error('Error loading sample:', error);
+                hideLoading();
+                alert(`Failed to load sample: ${error.message}`);
+            }
+        }
+    </script>
+</body>
+</html>
